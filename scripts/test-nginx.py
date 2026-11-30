@@ -44,6 +44,10 @@ class NginxTest(unittest.TestCase):
         (cls.files / "assets/test.json").write_text(json.dumps({"message": "fixture " * 200}))
         (cls.files / "main-AB12CD34.js").write_text("/* bundle fixture */")
         (cls.files / "styles-AB12CD34.css").write_text("/* bundle fixture */")
+        (cls.files / "chunk-3VtrdbCg.js").write_text("/* bundle fixture */")
+        (cls.files / "chunk--_6OT-cU.js").write_text("/* bundle fixture */")
+        for worker in ["ngsw-worker.js", "safety-worker.js", "worker-basic.min.js"]:
+            (cls.files / worker).write_text("/* worker fixture */")
         config = ROOT / "nginx.conf"
         built = Path(cls.fixture.name + "-nginx.conf")
         built.write_text(config.read_text().replace("${CSP_SCRIPT_HASHES}", ""))
@@ -98,6 +102,10 @@ class NginxTest(unittest.TestCase):
                 self.assertEqual((self.files / path.lstrip("/")).read_bytes(), gzip.decompress(body))
 
     def test_missing_assets_and_control_files_return_real_404s(self):
+        workers = ["ngsw-worker.js", "safety-worker.js", "worker-basic.min.js"]
+        for worker in workers:
+            (self.files / worker).unlink()
+        self.addCleanup(lambda: [(self.files / w).write_text("/* worker fixture */") for w in workers])
         for path in ["/assets/missing.js", "/assets/nested/missing.css", "/ngsw.json",
                      "/ngsw-worker.js", "/safety-worker.js", "/worker-basic.min.js",
                      "/main-ZZ99ZZ99.js", "/chunk-ZZ99ZZ99.js", "/styles-ZZ99ZZ99.css"]:
@@ -133,12 +141,20 @@ class NginxTest(unittest.TestCase):
         self.assertEqual("no-cache", headers["Cache-Control"])
 
     def test_hashed_bundles_are_cached_for_a_year(self):
-        for path in ["/main-AB12CD34.js", "/styles-AB12CD34.css"]:
+        for path in ["/main-AB12CD34.js", "/styles-AB12CD34.css", "/chunk-3VtrdbCg.js",
+                     "/chunk--_6OT-cU.js"]:
             with self.subTest(path=path):
                 status, headers, body = self.request(path)
                 self.assertEqual(200, status)
                 self.assertNotIn(b"OnTrack test shell", body)
                 self.assertEqual("public, max-age=31536000, immutable", headers["Cache-Control"])
+
+    def test_service_worker_files_are_checked_each_visit(self):
+        for path in ["/ngsw-worker.js", "/safety-worker.js", "/worker-basic.min.js"]:
+            with self.subTest(path=path):
+                status, headers, _ = self.request(path)
+                self.assertEqual(200, status)
+                self.assertEqual("no-cache", headers["Cache-Control"])
 
     def test_unhashed_assets_get_no_cache_header(self):
         status, headers, _ = self.request("/assets/test.js")
