@@ -17,32 +17,22 @@
 <mat-dialog-content>
   @if (celebration; as confirmation) {
     <div
+      aria-atomic="true"
+      aria-live="polite"
       class="flex flex-col items-center justify-center gap-4 px-6 py-8 text-center"
       role="status"
-      aria-live="polite"
-      aria-atomic="true"
     >
-      <div class="relative" aria-hidden="true">
+      <div aria-hidden="true" class="relative">
         @if (confirmation.particles) {
           <f-celebration-particles [count]="12" [delay]="1000" [spread]="72" />
         }
-        <f-animated-check
-          [delay]="160"
-          [pace]="1.9"
-          [size]="88"
-          [tone]="confirmation.tone"
-        />
+        <f-animated-check [delay]="160" [pace]="1.9" [size]="88" [tone]="confirmation.tone" />
       </div>
 
       <h3 class="text-xl font-semibold">{{ confirmation.headline }}</h3>
       <p class="text-gray-600">{{ confirmation.detail }}</p>
 
-      <button
-        mat-flat-button
-        color="primary"
-        type="button"
-        (click)="finishCelebration()"
-      >
+      <button color="primary" mat-flat-button type="button" (click)="finishCelebration()">
         Done
       </button>
     </div>

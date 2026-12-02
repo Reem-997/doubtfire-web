@@ -177,6 +177,8 @@ import {ArchiveViewerComponent} from './common/archive-viewer/archive-viewer.com
 import {AudioPlayerComponent} from './common/audio-player/audio-player.component';
 import {AudioCommentRecorderComponent} from './common/audio-recorder/audio/audio-comment-recorder/audio-comment-recorder';
 import {MicrophoneTesterComponent} from './common/audio-recorder/audio/microphone-tester/microphone-tester.component';
+import {AnimatedCheckComponent} from './common/celebrate/animated-check.component';
+import {CelebrationParticlesComponent} from './common/celebrate/celebration-particles.component';
 import {ChartBaseComponent} from './common/chart-base/chart-base-component/chart-base-component.component';
 import {DragDropDirective} from './common/directives/drag-drop.directive';
 import {DocxViewerComponent} from './common/docx-viewer/docx-viewer.component';
@@ -324,8 +326,6 @@ import {GradeTaskModalComponent} from './tasks/modals/grade-task-modal/grade-tas
 import {SubmissionRequestDeniedModalComponent} from './tasks/modals/submission-request-denied-modal/submission-request-denied-modal.component';
 import {SubmissionTypeModalComponent} from './tasks/modals/submission-type-modal/submission-type-modal.component';
 import {UploadSubmissionModalComponent} from './tasks/modals/upload-submission-modal/upload-submission-modal.component';
-import {AnimatedCheckComponent} from './common/celebrate/animated-check.component';
-import {CelebrationParticlesComponent} from './common/celebrate/celebration-particles.component';
 import {ProjectTasksListComponent} from './tasks/project-tasks-list/project-tasks-list.component';
 import {DiscussionPromptComposerComponent} from './tasks/task-comment-composer/discussion-prompt-composer/discussion-prompt-composer.component';
 import {TaskFeedbackTemplatesComponent} from './tasks/task-comment-composer/task-feedback-templates/task-feedback-templates.component';

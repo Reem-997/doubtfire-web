@@ -1,15 +1,23 @@
-import {ChangeDetectionStrategy, Component, Inject, OnInit, OnDestroy, ViewChild, inject} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Inject,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  inject,
+} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {MemberContribution} from 'src/app/api/models/groups/group';
 import {Task} from 'src/app/api/models/task';
 import {TaskStatusEnum} from 'src/app/api/models/task-status';
 import {ProjectService} from 'src/app/api/services/project.service';
 import {TaskService} from 'src/app/api/services/task.service';
-import {FileUploaderComponent} from 'src/app/common/file-uploader/file-uploader.component';
 import {SubmissionCelebrationService} from 'src/app/common/celebrate/submission-celebration.service';
+import type {SubmissionCelebration} from 'src/app/common/celebrate/submission-timing';
+import {FileUploaderComponent} from 'src/app/common/file-uploader/file-uploader.component';
 import {AlertService} from 'src/app/common/services/alert.service';
 import {EmojiService} from 'src/app/common/services/emoji.service';
-import type {SubmissionCelebration} from 'src/app/common/celebrate/submission-timing';
 import {PrivacyPolicy} from 'src/app/config/privacy-policy/privacy-policy';
 import {SubmissionRequestDeniedModalComponent} from '../submission-request-denied-modal/submission-request-denied-modal.component';
 
