@@ -324,6 +324,8 @@ import {GradeTaskModalComponent} from './tasks/modals/grade-task-modal/grade-tas
 import {SubmissionRequestDeniedModalComponent} from './tasks/modals/submission-request-denied-modal/submission-request-denied-modal.component';
 import {SubmissionTypeModalComponent} from './tasks/modals/submission-type-modal/submission-type-modal.component';
 import {UploadSubmissionModalComponent} from './tasks/modals/upload-submission-modal/upload-submission-modal.component';
+import {AnimatedCheckComponent} from './common/celebrate/animated-check.component';
+import {CelebrationParticlesComponent} from './common/celebrate/celebration-particles.component';
 import {ProjectTasksListComponent} from './tasks/project-tasks-list/project-tasks-list.component';
 import {DiscussionPromptComposerComponent} from './tasks/task-comment-composer/discussion-prompt-composer/discussion-prompt-composer.component';
 import {TaskFeedbackTemplatesComponent} from './tasks/task-comment-composer/task-feedback-templates/task-feedback-templates.component';
@@ -917,6 +919,8 @@ const DEFAULT_TOOLTIP_OPTIONS: MatTooltipDefaultOptions = {
     NgxGanttModule,
     MonacoEditorModule.forRoot(),
     MatChipListbox,
+    AnimatedCheckComponent,
+    CelebrationParticlesComponent,
     NgxSkeletonLoaderModule,
   ],
   bootstrap: [AppComponent],

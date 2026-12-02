@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, Inject, OnInit, ViewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, Inject, OnInit, OnDestroy, ViewChild, inject} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {MemberContribution} from 'src/app/api/models/groups/group';
 import {Task} from 'src/app/api/models/task';
@@ -6,8 +6,10 @@ import {TaskStatusEnum} from 'src/app/api/models/task-status';
 import {ProjectService} from 'src/app/api/services/project.service';
 import {TaskService} from 'src/app/api/services/task.service';
 import {FileUploaderComponent} from 'src/app/common/file-uploader/file-uploader.component';
+import {SubmissionCelebrationService} from 'src/app/common/celebrate/submission-celebration.service';
 import {AlertService} from 'src/app/common/services/alert.service';
 import {EmojiService} from 'src/app/common/services/emoji.service';
+import type {SubmissionCelebration} from 'src/app/common/celebrate/submission-timing';
 import {PrivacyPolicy} from 'src/app/config/privacy-policy/privacy-policy';
 import {SubmissionRequestDeniedModalComponent} from '../submission-request-denied-modal/submission-request-denied-modal.component';
 
@@ -61,8 +63,10 @@ export type UploadSubmissionModalResult =
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class UploadSubmissionModalComponent implements OnInit {
+export class UploadSubmissionModalComponent implements OnInit, OnDestroy {
   @ViewChild(FileUploaderComponent) private fileUploader?: FileUploaderComponent;
+  private readonly celebrationService = inject(SubmissionCelebrationService);
+  public celebration: SubmissionCelebration | null = null;
 
   public readonly minCommentLength = 25;
   public readonly task = this.data.task;
@@ -93,6 +97,7 @@ export class UploadSubmissionModalComponent implements OnInit {
   private uploadResponse: UploadSubmissionResponse | null = null;
   private uploadRequestedAt: Date | null = null;
   private startUpload?: () => void;
+  private celebrationTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: UploadSubmissionModalData,
@@ -313,22 +318,65 @@ export class UploadSubmissionModalComponent implements OnInit {
     }
 
     const response = this.uploadResponse;
-    this.dialogRef.close({value: this.task});
 
-    window.setTimeout(() => {
-      if (this.data.isTestSubmission) {
-        return;
+    if (this.data.isTestSubmission) {
+      this.dialogRef.close({value: this.task});
+      return;
+    }
+
+    const expectedStatus =
+      this.submissionType === 'need_help' || this.submissionType === 'ready_for_feedback'
+        ? this.submissionType
+        : response.status;
+
+    this.task.updateFromJson(response, this.taskService.mapping);
+
+    const eligible =
+      !this.data.reuploadEvidence &&
+      this.submissionType === 'ready_for_feedback' &&
+      response.status === 'ready_for_feedback';
+
+    if (eligible) {
+      try {
+        this.celebration = this.celebrationService.describe(
+          this.task,
+          this.data.originalTaskStatus,
+        );
+      } catch (error) {
+        console.error('Could not prepare submission celebration', error);
+        this.celebration = null;
       }
+    }
 
-      const expectedStatus =
-        this.submissionType === 'need_help' || this.submissionType === 'ready_for_feedback'
-          ? this.submissionType
-          : response.status;
+    this.task.processTaskStatusChange(
+      expectedStatus as TaskStatusEnum,
+      this.alertService,
+      !!this.celebration,
+    );
 
-      this.task.updateFromJson(response, this.taskService.mapping);
-      this.task.processTaskStatusChange(expectedStatus as TaskStatusEnum, this.alertService);
-    }, 1500);
+    if (this.celebration) {
+      this.celebrationTimer = setTimeout(() => this.finishCelebration(), 2500);
+      return;
+    }
+
+    this.dialogRef.close({value: this.task});
   };
+
+  public finishCelebration(): void {
+    this.clearCelebrationTimer();
+    this.dialogRef.close({value: this.task});
+  }
+
+  ngOnDestroy(): void {
+    this.clearCelebrationTimer();
+  }
+
+  private clearCelebrationTimer(): void {
+    if (this.celebrationTimer !== null) {
+      clearTimeout(this.celebrationTimer);
+      this.celebrationTimer = null;
+    }
+  }
 
   public uploadButtonClicked(): void {
     if (this.uploadSubmitLocked || this.isUploading) {
