@@ -134,6 +134,6 @@ describe('SubmissionCelebrationService.describe', () => {
     const service = TestBed.inject(SubmissionCelebrationService);
 
     expect(service.describe(makeTask('Tutor'), 'working_on_it')).toBeNull();
-    expect(service.celebrate(makeTask('Convenor'), 'working_on_it')).toBe(false);
+    expect(service.describe(makeTask('Convenor'), 'working_on_it')).toBeNull();
   });
 });
